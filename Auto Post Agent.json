@@ -1,0 +1,866 @@
+{
+  "name": "Auto Post Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        -32
+      ],
+      "id": "c09e1495-a510-4a65-8730-36664de9c088",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        496
+      ],
+      "id": "ff78dc32-87b1-4057-94a9-49043d5c69c8",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "feedUrl": "https://techbullion.com/feed/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -160
+      ],
+      "id": "42a6056a-b9e6-4919-bfa8-9fca7fa79511",
+      "name": "TechCrunch",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "feedUrl": "https://techcrunch.com/feed/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        -16
+      ],
+      "id": "2aa9e5c4-6664-4659-a6fc-ae49401db76f",
+      "name": "HackerNews",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "feedUrl": "https://cnti.org/feed/"
+      },
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        208
+      ],
+      "id": "ca116eef-3fea-400e-901c-aa002648b578",
+      "name": "DevTo",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        224,
+        -32
+      ],
+      "id": "d77e07f7-bd81-433a-8341-8d6ad4370887",
+      "name": "All Feed"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst scored = items.map(item => {\n  const j = item.json;\n  const title = (j.title || '').toString();\n  const content = (j.contentSnippet || j.content || j.summary || '').toString();\n  let score = 0;\n  const keywords = ['ai', 'automation', 'developer', 'startup', 'open source', 'llm', 'api', 'tool'];\n  const lower = (title + ' ' + content).toLowerCase();\n  keywords.forEach(k => { if (lower.includes(k)) score += 2; });\n  score += Math.min(content.length / 100, 5);\n  return {\n    json: {\n      title: title,\n      link: j.link || j.url || '',\n      content: content.slice(0, 500),\n      pubDate: j.pubDate || j.isoDate || '',\n      score: Math.round(score * 10) / 10\n    }\n  };\n});\n\nscored.sort((a, b) => b.json.score - a.json.score);\nreturn scored.slice(0, 8);"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        16
+      ],
+      "id": "8916390f-0f7e-49cd-ba22-ab25f3af0fd9",
+      "name": "Score & Rank"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo",
+          "mode": "list",
+          "cachedResultName": "post History",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "LinkedIn automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pubDate",
+              "displayName": "pubDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        688,
+        16
+      ],
+      "id": "cfe793e4-64c2-4bf9-9fb9-1c34327979a5",
+      "name": "Ready History",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "retryOnFail": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cp5yD8MCKwmkCJue",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const newItems = $('Score & Rank').all();\nconst history = $input.all().map(i => (i.json.title || '').toLowerCase());\n\nfunction similarity(a, b) {\n  a = a.toLowerCase(); b = b.toLowerCase();\n  if (a === b) return 1;\n  const wordsA = new Set(a.split(' '));\n  const wordsB = new Set(b.split(' '));\n  const common = [...wordsA].filter(w => wordsB.has(w)).length;\n  return common / Math.max(wordsA.size, wordsB.size, 1);\n}\n\nconst fresh = newItems.filter(item => {\n  const title = item.json.title || '';\n  return !history.some(h => similarity(title, h) > 0.6);\n});\n\nreturn fresh.length ? fresh : [{ json: { noNewContent: true } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        16
+      ],
+      "id": "e2490d37-1e73-469c-b24f-baea7325d8b0",
+      "name": "Dedupe filter"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0e5e5c63-e43b-4f1a-978b-8178f8cb0074",
+              "leftValue": "={{ $json.noNewContent }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1104,
+        16
+      ],
+      "id": "c5015a27-366d-4287-b4da-ca72d50cfccf",
+      "name": "Has new Content"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer REPLACE_WITH_GROQ_API_KEY"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.3-70b-versatile\",\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are a tech news summarizer.\" },\n    { \"role\": \"user\", \"content\": \"Summarize this in 3 sentences: {{ $json.title }}. {{ $json.content }}\" }\n  ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1344,
+        -176
+      ],
+      "id": "b5752cac-035a-4714-9e95-a80616101a03",
+      "name": "Summarize"
+    },
+    {
+      "parameters": {
+        "jsCode": "const summary = $json.choices[0].message.content;\nreturn [{\n  json: {\n    requestBody: JSON.stringify({\n      model: \"llama-3.3-70b-versatile\",\n      messages: [\n        {\n          role: \"system\",\n          content: \"You write LinkedIn posts. Generate 3 different versions separated by ---. Version 1: professional tone. Version 2: storytelling tone. Version 3: controversial-hook tone. Include emojis and 3 hashtags in each.\"\n        },\n        {\n          role: \"user\",\n          content: summary\n        }\n      ]\n    })\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        48
+      ],
+      "id": "f2031ee7-b1f0-4ef8-85c9-3f9b4c7c12ac",
+      "name": "Build Post Body"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "REPLACE_WITH_GROQ_API_KEY"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.requestBody }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1680,
+        48
+      ],
+      "id": "40c6bc2f-f20c-42ee-bce7-d26d4f2c3f4f",
+      "name": "3 Post variations"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.choices[0].message.content;\nconst variations = raw.split('---').map(v => v.trim()).filter(Boolean);\n\nfunction scoreVariation(text) {\n  let score = 0;\n  const hashtagCount = (text.match(/#/g) || []).length;\n  const emojiCount = (text.match(/[\\u{1F300}-\\u{1FAFF}]/gu) || []).length;\n  score += Math.min(hashtagCount, 5);\n  score += Math.min(emojiCount, 5);\n  score += text.length > 200 && text.length < 800 ? 5 : 0;\n  return score;\n}\n\nlet best = variations[0];\nlet bestScore = -1;\nfor (const v of variations) {\n  const s = scoreVariation(v);\n  if (s > bestScore) { bestScore = s; best = v; }\n}\n\nreturn [{ json: { finalPost: best, allVariations: variations } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1696,
+        288
+      ],
+      "id": "9fb9e379-950d-4b5a-9d36-dbb09c389f82",
+      "name": "Pick Best Variation"
+    },
+    {
+      "parameters": {
+        "jsCode": "const finalPost = $json.finalPost;\nreturn [{\n  json: {\n    requestBody: JSON.stringify({\n      model: \"llama-3.3-70b-versatile\",\n      messages: [\n        {\n          role: \"system\",\n          content: \"Generate one short visual image prompt (max 20 words) for a LinkedIn post. Reply with only the prompt text, nothing else.\"\n        },\n        {\n          role: \"user\",\n          content: finalPost\n        }\n      ]\n    }),\n    finalPost: finalPost\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1392,
+        304
+      ],
+      "id": "f5711aea-b2ca-4ae4-a46f-9ee61ed43c36",
+      "name": "Build Image Prompt Body"
+    },
+    {
+      "parameters": {
+        "jsCode": "const baseUrl = 'http://localhost:5678';\nconst id = Date.now().toString();\nconst approveUrl = `${baseUrl}/webhook/approve?id=${id}`;\nconst rejectUrl = `${baseUrl}/webhook/reject?id=${id}`;\nconst finalPost = $json.finalPost;\nconst imageUrl = $json.imageUrl;\nreturn [{ json: { finalPost, imageUrl, id, approveUrl, rejectUrl } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        304
+      ],
+      "id": "12de76ec-18b2-4b89-b2ac-b5c45eae920f",
+      "name": "Build Image URL"
+    },
+    {
+      "parameters": {
+        "sendTo": "asifaarooj81@gmail.com",
+        "subject": "LinkedIn Post Ready for Approval",
+        "message": "=<h3>New LinkedIn Post Ready!</h3> <p>{{ $json.finalPost }}</p> <br> <img src=\"{{ $json.imageUrl }}\" width=\"400\"> <br><br> <a href=\"{{ $json.approveUrl }}\" style=\"padding:10px 20px;background:green;color:white;text-decoration:none;border-radius:5px;\">✅ APPROVE</a> &nbsp;&nbsp; <a href=\"{{ $json.rejectUrl }}\" style=\"padding:10px 20px;background:red;color:white;text-decoration:none;border-radius:5px;\">❌ REJECT</a>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        848,
+        336
+      ],
+      "id": "dc10dc76-d82d-4d44-a665-b70abb4fe6c6",
+      "name": "Send Approval",
+      "webhookId": "1858238f-4dc3-4f1b-b6bf-2717bb785628",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "e5wbcTibYhfE0Qnd",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "path": "approve",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2064,
+        -16
+      ],
+      "id": "c8cfeeae-e852-4376-bf4a-19fe34ab93bf",
+      "name": "Approve",
+      "webhookId": "dc4b27b5-cd7c-4fec-b6ec-6000b86b8e44"
+    },
+    {
+      "parameters": {
+        "path": "reject",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        2064,
+        256
+      ],
+      "id": "b5212d00-06c6-4d98-bce8-81d5b2a1de56",
+      "name": "Reject",
+      "webhookId": "2f847eba-2aa0-48be-b322-7ba1669e5c42"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo",
+          "mode": "list",
+          "cachedResultName": "post History",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "LinkedIn automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pubDate",
+              "displayName": "pubDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2272,
+        -16
+      ],
+      "id": "8278c348-d7d4-4947-baa7-0b9a1855e1f2",
+      "name": "Log Approved",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cp5yD8MCKwmkCJue",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo",
+          "mode": "list",
+          "cachedResultName": "post History",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "LinkedIn automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GlXPmAs8HJyWPbAGzn0T42GGkRf0Jlc55NgsvujOaHo/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "content",
+              "displayName": "content",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pubDate",
+              "displayName": "pubDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2272,
+        256
+      ],
+      "id": "4a8dbbc3-2b69-4b54-97a9-a3b3c3235be4",
+      "name": "Log Rejected",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "cp5yD8MCKwmkCJue",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "asifaarooj81@gmail.com",
+        "subject": "Workflow Error Alert",
+        "message": "={{ $json.execution.error.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2272,
+        496
+      ],
+      "id": "0c6b5c8e-1ee4-4f6a-84b8-d0ccadee1bd3",
+      "name": "Error Alert",
+      "webhookId": "a8b8f883-d74c-472f-9983-caeb08daf8c6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "e5wbcTibYhfE0Qnd",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TechCrunch": {
+      "main": [
+        [
+          {
+            "node": "All Feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HackerNews": {
+      "main": [
+        [
+          {
+            "node": "All Feed",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "DevTo": {
+      "main": [
+        [
+          {
+            "node": "All Feed",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "All Feed": {
+      "main": [
+        [
+          {
+            "node": "Score & Rank",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score & Rank": {
+      "main": [
+        [
+          {
+            "node": "Ready History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ready History": {
+      "main": [
+        [
+          {
+            "node": "Dedupe filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dedupe filter": {
+      "main": [
+        [
+          {
+            "node": "Has new Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has new Content": {
+      "main": [
+        [
+          {
+            "node": "Summarize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize": {
+      "main": [
+        [
+          {
+            "node": "Build Post Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Post Body": {
+      "main": [
+        [
+          {
+            "node": "3 Post variations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3 Post variations": {
+      "main": [
+        [
+          {
+            "node": "Pick Best Variation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Best Variation": {
+      "main": [
+        [
+          {
+            "node": "Build Image Prompt Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Image Prompt Body": {
+      "main": [
+        [
+          {
+            "node": "Build Image URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Image URL": {
+      "main": [
+        [
+          {
+            "node": "Send Approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Approval": {
+      "main": [
+        []
+      ]
+    },
+    "Approve": {
+      "main": [
+        [
+          {
+            "node": "Log Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reject": {
+      "main": [
+        [
+          {
+            "node": "Log Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "94f1d5b6-9772-4d8b-bfb8-62582f08c273",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "52e6889b892b1b492ba2824fb58334bc00d97bfb45d99313c6988f4724041f7e"
+  },
+  "id": "OZW2fPfTg0LH7rVX",
+  "tags": []
+}
